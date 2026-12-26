@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotí hračkárna (Informatika, 4. třída)</title>
+<style>
+:root{--stena:#d8ebe4;--stena2:#bfdcd2;--les:#17594a;--les2:#0f4337;--oranz:#c4500f;--oranz2:#9c3e0a;--karton:#d9a566;--karton2:#a87434;--papir:#fffef9;--text:#20302b;--tise:#4f625b;--ok:#1f7a4d;--okbg:#e2f5e9;--ch:#b3261e;--chbg:#fdeae7;--linka:#b9cfc6;--z:18px}
+*{box-sizing:border-box}
+html{font-size:var(--z)}html.velke{--z:22px}
+body{margin:0;min-height:100vh;background:var(--stena);color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--oranz);outline-offset:2px}
+#app{max-width:980px;margin:0 auto;padding:12px 16px 40px}
+.lista{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0 12px;flex-wrap:wrap}
+.lista .nazev{font-weight:700;color:var(--les2)}.lista .r{display:flex;gap:8px;flex-wrap:wrap}
+.mala{min-height:44px;padding:6px 14px;border-radius:8px;border:2px solid var(--les);background:transparent;color:var(--les2)}.mala:hover{background:var(--stena2)}
+.karta{background:var(--papir);border-radius:12px;padding:22px;margin:0 0 16px;border:2px solid var(--linka)}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 .5rem;text-wrap:balance;color:var(--les2)}
+h2{font-size:1.3rem;line-height:1.3;margin:0 0 .6rem;text-wrap:balance}
+p{margin:0 0 .8rem;max-width:62ch}
+.hlavni{min-height:54px;padding:10px 26px;border-radius:10px;border:0;background:var(--oranz);color:#fff;font-weight:700;font-size:1.05rem}.hlavni:hover{background:var(--oranz2)}
+.hlavni:disabled{background:#d5dbd6;color:#5f6b65;cursor:not-allowed}
+.vedl{min-height:50px;padding:8px 18px;border-radius:10px;border:2px solid var(--les);background:#fff;color:var(--les2);font-weight:700}.vedl:hover{background:#eaf5f0}.vedl:disabled{border-color:#c6cfca;color:#7c8882;cursor:not-allowed;background:#fff}
+.radek{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:inherit;min-height:52px;padding:8px 14px;border:2px solid var(--tise);border-radius:10px;width:min(320px,100%);background:#fff;color:var(--text)}
+.dilna{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:16px}
+.dil .plan{fill:none;stroke:#7fa598;stroke-width:3;stroke-dasharray:8 7}.dil .hot{display:none}.dil.je .plan{display:none}.dil.je .hot{display:block}
+.dil.novy .hot{animation:pad .7s}@keyframes pad{from{transform:translateY(-40px);opacity:0}}
+.mise{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.mise button{display:flex;gap:14px;align-items:center;text-align:left;min-height:92px;padding:12px 16px;border-radius:10px;border:3px solid var(--karton2);background:#f6e3c6;width:100%}
+.mise button:hover:not(:disabled){background:#fbeed8}
+.mise button:disabled{background:transparent;border:3px dashed #86a99d;color:var(--tise);cursor:not-allowed}
+.mise .c{flex:0 0 46px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:1.2rem;background:var(--karton2);color:#fff}
+.mise button:disabled .c{background:#7d988e}.mise .hot .c{background:var(--ok)}
+.mise b{display:block}.mise small{font-size:.82rem}
+.prubeh{display:flex;gap:5px;margin-bottom:14px}.prubeh i{flex:1;height:9px;border-radius:2px;background:#dde6e1}.prubeh i.h{background:var(--ok)}.prubeh i.nyni{background:var(--oranz)}
+.prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 14px}
+.pr{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:8px;background:#fff;border:2px solid #8aa99e;font-size:1.45rem;line-height:1;flex:0 0 auto}.pr svg{width:28px;height:28px}
+.pr.akt{background:#ffd9a8;border-color:var(--oranz2);transform:translateY(-4px)}.pr.byl{background:#e6efeb}
+.kr{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 14px 4px;border-radius:5px;background:linear-gradient(#c58d4b 0 9px,var(--karton) 9px);border:2px solid var(--karton2);font-weight:700;letter-spacing:.03em;color:#3a2407;flex:0 0 auto}
+.kr.akt{outline:4px solid var(--oranz);outline-offset:1px}.kr.byl{opacity:.6}
+.def{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--karton2);border-radius:8px;padding:8px 12px;background:#fbf1e0;margin:0 8px 10px 0}
+.def .pr{width:40px;height:40px}
+.opak{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;border:3px solid var(--les);border-radius:10px;padding:8px 12px;background:#e9f5f0}.opak b{color:var(--les2)}
+.popis{font-size:.85rem;color:var(--tise);margin:0 0 .3rem;font-weight:700}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--tise);margin:0 0 10px}.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda .pr{width:32px;height:32px}.legenda .pr svg{width:20px;height:20px}
+.moz{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:8px 0 14px}
+.moz button{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:66px;padding:8px 14px;border-radius:10px;border:3px solid var(--linka);background:#fff;text-align:left;font-weight:700}
+.moz button:hover:not(:disabled){border-color:var(--les)}.moz button[aria-pressed=true]{border-color:var(--les);background:#e6f4ee}
+.moz button.spatne{border-color:var(--ch);background:var(--chbg)}.moz button.spatne::after{content:"✗ zkus jinou";margin-left:auto;color:var(--ch);font-size:.85rem}
+.moz button.dobre{border-color:var(--ok);background:var(--okbg)}.moz button.dobre::after{content:"✓";margin-left:auto;color:var(--ok);font-size:1.3rem}
+.moz button:disabled{cursor:default;color:inherit}
+.moz.cisla{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.moz.cisla button{font-size:1.4rem;justify-content:center}.moz.cisla button::after{margin-left:6px!important}.moz.cisla button.spatne::after{content:"✗"}
+.zprava{border-radius:10px;padding:12px 16px;margin:4px 0 14px}.zprava p{margin:0 0 .3rem}.zprava p:last-child{margin:0}
+.zprava.ok{background:var(--okbg);border:2px solid var(--ok)}.zprava.ne{background:var(--chbg);border:2px solid var(--ch)}.zprava.tip{background:#fdf3df;border:2px solid var(--karton2)}
+.stav{border:3px solid var(--les);border-radius:12px;background:#e9f5f0;padding:12px 14px;margin:6px 0 12px}
+.poc{display:inline-flex;align-items:center;gap:8px}.poc button{width:48px;height:48px;border-radius:8px;border:2px solid var(--les);background:#fff;font-size:1.4rem;font-weight:700}.poc output{min-width:2.2em;text-align:center;font-size:1.35rem;font-weight:700}
+.slot{min-height:64px;border:2px dashed #6d9a8b;border-radius:8px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;margin:10px 0}.slot em{color:var(--tise);font-style:normal;font-size:.9rem}
+.sada{display:flex;flex-wrap:wrap;gap:8px}.sada>button{display:inline-flex;align-items:center;gap:8px;min-height:54px;border-radius:10px;border:2px solid #8aa99e;background:#fff;padding:3px 12px 3px 5px;font-size:.88rem}.sada>button:hover:not(:disabled){border-color:var(--les)}.sada .pr{border:0;width:40px;height:40px;background:transparent}
+.dva{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.mr{display:grid;grid-template-columns:24px repeat(5,54px);grid-template-rows:24px repeat(5,54px);gap:3px;position:relative;font-size:.8rem;color:var(--tise)}
+.mr.mini{grid-template-columns:repeat(5,40px);grid-template-rows:repeat(5,40px)}.mr>span{display:grid;place-items:center}
+.mr .p{border:2px solid var(--linka);border-radius:5px;background:#fff;padding:0;display:grid;place-items:center;min-width:0}
+.mr .p.st{background:#f6e3c6;border-color:var(--karton2)}button.p:hover:not(:disabled){border-color:var(--les)}
+.mr .p.vy{border:4px solid var(--les);background:#d8efe6}.mr .p.ch{border:4px solid var(--ch);background:var(--chbg)}.mr .p.do{border:4px solid var(--ok);background:var(--okbg)}.mr .p:disabled{cursor:default}
+.mr svg.ces{position:absolute;left:0;top:0;width:212px;height:212px;pointer-events:none}
+.rob{width:80%;height:80%;transition:transform .25s}
+.smery{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px;margin:6px 0 14px;max-width:340px}.smery button{min-height:54px;border-radius:10px;border:3px solid var(--linka);background:#fff;font-weight:700}.smery button[aria-pressed=true]{border-color:var(--les);background:#d8efe6}.smery button.dobre{border-color:var(--ok);background:var(--okbg)}.smery button.spatne{border-color:var(--ch);background:var(--chbg)}
+.krok{background:#f1f6f3;border-radius:10px;padding:14px;margin:4px 0 14px}
+.uvnitr{min-height:66px}
+.diplom{border:3px solid var(--karton2);outline:2px dashed var(--karton2);outline-offset:-13px;border-radius:8px;padding:40px 26px;text-align:center;background:#fffdf6}.diplom p{margin-inline:auto}
+.diplom .jm{font-size:1.9rem;font-weight:700;border-bottom:2px solid var(--oranz);display:inline-block;padding:0 24px 4px;margin:8px 0 14px;overflow-wrap:anywhere}
+.pod{display:flex;justify-content:space-between;gap:20px;margin-top:30px;flex-wrap:wrap;font-size:.9rem;padding:0 14px}
+.kryt{position:fixed;inset:0;background:rgba(15,40,33,.65);display:grid;place-items:center;padding:16px;z-index:9}.kryt .karta{max-width:460px;margin:0}
+.pata{color:var(--tise);text-align:center;font-size:.8rem;margin-top:18px;max-width:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.def{padding:8px;gap:5px}.def .pr{width:36px;height:36px}.def .kr{padding:12px 9px 4px;min-height:44px}.dva+*{margin-top:0}.karta{padding:16px}.mr:not(.mini){grid-template-columns:20px repeat(5,46px);grid-template-rows:20px repeat(5,46px)}.pr{width:42px;height:42px}h1{font-size:1.45rem}}
+@media print{html{font-size:26px!important}body{background:#fff;min-height:0}.nt,.pata,.lista{display:none!important}#app{padding:0!important;max-width:none}.karta{padding:0;margin:0;border:0}.diplom{margin:4mm;padding:14mm 10mm;break-inside:avoid}@page{size:A4 landscape;margin:10mm}}
+.odp>.dva{margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== DATA HRY: zde učitel upravuje obsah =====
+// Příkazy: U = krok vpřed, R = otoč vpravo, L = otoč vlevo. Krabičky (podprogramy) se píšou názvem.
+// prog = hlavní program, příkazy a krabičky oddělené mezerou; n = kolikrát se provede příkaz OPAKUJ
+// start: [sloupec, řádek]; řádky se počítají shora, robot se na začátku dívá nahoru
+const HRA={
+ nazev:"Robotí hračkárna",rocnik:"Informatika, 4. třída",klic:"inf4-roboti-hrackarna-v1",podpis:"Mgr. Helena Gřivová",
+ krabicky:{SCHOD:"URUL",ROH:"UUR",OBRAT:"RR"},
+ pribeh:["Robotka Krabka pracuje v hračkárně. Pořád dokola zapisuje dlouhé programy a už ji z toho bolí pera.","Dostala nápad: skupinu příkazů vloží do krabičky a krabičce dá jméno. Pomoz jí! Za každou splněnou misi přibude jeden díl velkého stroje na hračky."],
+ zaver:"Stroj je hotový, kolečka se točí a z pásu sjela první hračka. Hračkárna může otevřít!",
+ vady:["Nic, je to v pořádku.","Chybí otočení vlevo.","Chybí otočení vpravo.","Robot se otáčí na opačnou stranu.","Příkazy jsou ve špatném pořadí."],
+ mise:[
+ {nazev:"Co je v krabičce?",popis:"Poznej název a obsah krabičky.",uvod:"Do skladu přišly první krabičky. Zjisti, co znamenají jejich názvy.",ulohy:[
+  {typ:"vyber",def:["ROH"],prog:"ROH",start:[1,5],ot:"V programu je napsáno ROH. Co robot udělá?",spravne:"Provede po řadě všechny příkazy z krabičky.",jine:["Provede jen první příkaz z krabičky.","Udělá jeden krok, protože ROH je jedno slovo.","Vybere si z krabičky příkaz, který chce."],nap:"Název je jen jeden, ale podívej se, kolik příkazů je uvnitř.",vys:"ROH zastupuje tři příkazy. Robot je provede všechny, jeden po druhém."},
+  {typ:"sipky",ot:"V krabičce SCHOD má být: krok vpřed, otoč vpravo, krok vpřed, otoč vlevo. Která krabička je správná?",spravne:"URUL",jine:["ULUR","UURL","URUR"],nap:"Čti příkazy po řadě a ukazuj si na šipky.",vys:"Krok, vpravo, krok, vlevo. Na pořadí záleží."},
+  {typ:"sipky",ot:"V krabičce OBRAT má být: dvakrát otoč vpravo. Která krabička je správná?",spravne:"RR",jine:["LL","RL","UR"],nap:"Dívej se, na kterou stranu šipka ukazuje. A žádný krok tam nepatří.",vys:"Dvě otočení vpravo za sebou. Robot se pak dívá opačným směrem."},
+  {typ:"cislo",def:["ROH"],prog:"ROH ROH",start:[1,5],ot:"Kolikrát v hlavním programu voláme podprogram ROH?",spravne:2,jine:[1,3,6],nap:"Volání je každé použití názvu v hlavním programu.",vys:"Název ROH je v hlavním programu dvakrát, voláme ho tedy dvakrát."},
+  {typ:"vyber",ot:"Zapomněli jsme, které příkazy se skrývají pod názvem ROH. Kde to zjistíme?",spravne:"V definici podprogramu ROH.",jine:["Na políčku, kde robot skončí.","V počtu opakování.","Nikde, robot to musí uhodnout."],nap:"Která část programu říká, co je v krabičce uvnitř?",vys:"Definice říká, které příkazy patří pod určitý název."}]},
+ {nazev:"Rozbal krabičku",popis:"Přepiš názvy na jednotlivé příkazy.",uvod:"Stroj potřebuje znát každý příkaz. Rozbal krabičky a poskládej celý program.",ulohy:[
+  {typ:"zapis",def:["ROH"],prog:"ROH ROH",start:[1,5],nap:"Při každém volání začni znovu prvním příkazem z krabičky.",vys:"Obsah krabičky ROH jsme zapsali dvakrát za sebou."},
+  {typ:"zapis",def:["SCHOD"],prog:"SCHOD U",start:[1,5],nap:"Nejdřív celá krabička, potom ještě jeden samostatný krok.",vys:"Čtyři příkazy z krabičky a jeden krok navíc."},
+  {typ:"zapis",def:["ROH"],prog:"U ROH U",start:[1,5],nap:"Krabička je uprostřed. Co je před ní a co za ní?",vys:"Po provedení krabičky robot pokračuje dalším příkazem hlavního programu."},
+  {typ:"zapis",def:["SCHOD","ROH"],prog:"SCHOD ROH",start:[1,5],nap:"Jsou tu dvě různé krabičky. Rozbal první celou a teprve potom druhou.",vys:"Nejdřív obsah krabičky SCHOD, potom obsah krabičky ROH."},
+  {typ:"zapis",def:["SCHOD"],prog:"SCHOD",n:2,start:[1,5],nap:"OPAKUJ 2× znamená, že se celá krabička provede dvakrát.",vys:"OPAKUJ říká kolikrát, název krabičky říká co."}]},
+ {nazev:"Kolik toho udělá?",popis:"Spočítej skutečné příkazy.",uvod:"Hlavní program je krátký, ale práce je v něm hodně. Spočítej, co robot opravdu udělá.",ulohy:[
+  {typ:"cislo",def:["ROH"],prog:"ROH ROH",start:[1,5],ot:"Kolik jednotlivých příkazů robot provede?",spravne:6,jine:[2,3,9],nap:"V jedné krabičce ROH jsou 3 příkazy.",vys:"3 příkazy · 2 volání = 6 příkazů."},
+  {typ:"cislo",def:["ROH"],prog:"ROH ROH ROH ROH",start:[1,5],ot:"Kolik kroků vpřed robot udělá?",spravne:8,jine:[4,2,12],nap:"Otočení nepočítej. Kolik kroků vpřed je v jedné krabičce?",vys:"2 kroky · 4 volání = 8 kroků."},
+  {typ:"cislo",def:["SCHOD"],prog:"SCHOD SCHOD",start:[1,5],ot:"Kolikrát se robot otočí vpravo?",spravne:2,jine:[1,4,8],nap:"V krabičce SCHOD jsou dvě otočení, ale jen jedno z nich je vpravo.",vys:"1 otočení vpravo · 2 volání = 2 otočení."},
+  {typ:"cislo",def:["SCHOD","ROH"],prog:"SCHOD ROH",start:[1,5],ot:"Kolik jednotlivých příkazů robot provede?",spravne:7,jine:[2,6,8],nap:"Krabičky nejsou stejně velké. Spočítej každou zvlášť.",vys:"SCHOD má 4 příkazy, ROH má 3. Dohromady 7."},
+  {typ:"cislo",def:["SCHOD"],prog:"SCHOD",n:4,start:[1,5],ot:"Kolik jednotlivých příkazů robot provede?",spravne:16,jine:[4,5,12],nap:"Celá krabička se provede čtyřikrát.",vys:"4 příkazy · 4 opakování = 16 příkazů."}]},
+ {nazev:"Kde robot skončí?",popis:"Projdi program v hlavě a ukaž cíl.",uvod:"Robot rozváží hračky po skladu. Projdi program v hlavě, klepni na políčko, kde skončí, a vyber, kam se bude dívat.",ulohy:[
+  {typ:"mrizka",def:["ROH"],prog:"ROH",start:[1,5],spravne:[1,3,1],nap:"Dva kroky nahoru a potom se robot jen otočí na místě.",vys:"Robot vystoupal o dvě políčka a otočil se doprava."},
+  {typ:"mrizka",def:["SCHOD"],prog:"SCHOD",start:[1,5],spravne:[2,4,0],nap:"Druhý krok už robot dělá doprava. Poslední příkaz ho otočí zpátky.",vys:"O políčko nahoru, o políčko doprava a robot se zase dívá nahoru."},
+  {typ:"mrizka",def:["ROH"],prog:"ROH ROH",start:[1,5],spravne:[3,3,2],nap:"Po první krabičce se robot dívá doprava. Druhou krabičku začíná tímto směrem.",vys:"Dva kroky nahoru, dva doprava. Po druhém otočení se dívá dolů."},
+  {typ:"mrizka",def:["SCHOD","ROH"],prog:"SCHOD ROH",start:[1,5],spravne:[2,2,1],nap:"Po krabičce SCHOD stojí robot ve sloupci 2, řádku 4 a dívá se nahoru.",vys:"SCHOD ho dovedl na sloupec 2, řádek 4. ROH přidal dva kroky nahoru a otočení doprava."},
+  {typ:"mrizka",def:["ROH","SCHOD"],prog:"ROH SCHOD",start:[1,5],spravne:[2,4,1],nap:"Po krabičce ROH se robot dívá doprava. Krabička SCHOD teď povede jinam než minule!",vys:"Krabičky jsou stejné jako minule, ale v jiném pořadí. Robot skončí jinde, na pořadí tedy záleží."}]},
+ {nazev:"Pokažená krabička",popis:"Najdi chybu a pojmenuj ji.",uvod:"Někdo ve skladu shodil police a krabičky se pomíchaly. Porovnej, co v nich má být a co v nich je.",ulohy:[
+  {typ:"vada",jm:"SCHOD",ma:"krok, otoč vpravo, krok, otoč vlevo",dobre:"URUL",je:"URUL",start:[1,5],spravne:0,nap:"Porovnávej jeden příkaz po druhém.",vys:"Všechny čtyři příkazy sedí i s pořadím."},
+  {typ:"vada",jm:"SCHOD",ma:"krok, otoč vpravo, krok, otoč vlevo",dobre:"URUL",je:"URU",start:[1,5],spravne:1,nap:"Spočítej příkazy. Kolik jich má být a kolik jich je?",vys:"Chybí poslední příkaz. Robot by se díval doprava místo nahoru a další SCHOD by vedl jinam."},
+  {typ:"vada",jm:"ROH",ma:"krok, krok, otoč vpravo",dobre:"UUR",je:"UUL",start:[2,5],spravne:3,nap:"Počet příkazů sedí. Dívej se na poslední šipku.",vys:"V krabičce je otoč vlevo, má tam být otoč vpravo."},
+  {typ:"vada",jm:"SCHOD, ROH",rozbal:"SCHOD ROH",ma:"celý SCHOD (krok, otoč vpravo, krok, otoč vlevo) a celý ROH (krok, krok, otoč vpravo)",dobre:"URULUUR",je:"URULUU",start:[1,5],spravne:2,nap:"První čtyři příkazy patří ke krabičce SCHOD. Je ROH rozbalený celý?",vys:"Z krabičky ROH se zapomnělo na poslední příkaz, otoč vpravo."},
+  {typ:"vada",jm:"SCHOD",ma:"krok, otoč vpravo, krok, otoč vlevo",dobre:"URUL",je:"UURL",start:[1,5],spravne:4,nap:"Příkazy jsou v krabičce všechny. Jsou ale tam, kde mají být?",vys:"Dva příkazy se prohodily. Robot by šel jen nahoru a do vedlejšího sloupce by se nedostal."}]},
+ {nazev:"Velká zakázka",popis:"Vyrob vlastní krabičku a použij ji.",uvod:"Poslední díl stroje! Krabka dostala dlouhý program a chce ho zkrátit. Projdi s ní celou zakázku.",ulohy:[
+  {typ:"sipky",dlouhy:"UURUURUURUUR",start:[1,5],ot:"Kterou skupinu příkazů vložíš do krabičky, aby se dala použít čtyřikrát?",spravne:"UUR",jine:["UR","UU","UURU"],nap:"Najdi nejkratší část, která se v programu stále vrací.",vys:"Dva kroky a otočení vpravo se v programu vrací čtyřikrát."},
+  {typ:"vyber",obsah:"UUR",ot:"V krabičce je krok, krok, otoč vpravo. Který název nejlépe napoví, co krabička dělá?",spravne:"ROH",jine:["ROVNĚ","KROK","KRABIČKA 1"],nap:"Robot dojde kousek rovně a na konci změní směr. Čemu se to podobá?",vys:"Dobrý název napoví, co podprogram dělá. Robot jde a zahne jako na rohu ulice."},
+  {typ:"zkrat",def:["ROH","SCHOD","OBRAT"],dlouhy:"UURUURUURUUR",start:[1,5],ot:"Zkrať celý program: vyber krabičku a počet opakování.",krab:"ROH",n:4,nap:"Obsah krabičky musí být stejný jako část, která se vrací.",vys:"Dvanáct příkazů se vešlo do zápisu OPAKUJ 4× ROH."},
+  {typ:"mrizka",def:["ROH"],prog:"ROH",n:4,start:[1,5],spravne:[1,5,0],nap:"Každá krabička nakreslí jednu stranu čtverce. Kam robot dojde po čtyřech stranách?",vys:"Robot obešel čtverec, vrátil se na start a dívá se zase nahoru."},
+  {typ:"vyber",ot:"Co znamená, že podprogram voláme?",spravne:"Použijeme jeho název v hlavním programu.",jine:["Řekneme robotovi, kolik má kroků.","Vymažeme příkazy, které jsou uvnitř.","Vymyslíme pro něj nové příkazy."],nap:"Definice říká, co je v krabičce. A co uděláš, když ji chceš použít?",vys:"Definice určuje obsah krabičky. Volání je použití jejího názvu v hlavním programu."}]}
+ ]};
+const CHVALA=["Výborně!","Přesně tak!","Skvělá práce!","Ano, máš to!","Paráda!","Správně!"];
+
+// ===== ENGINE =====
+const $=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
+const app=document.getElementById("app"),K=HRA.krabicky;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const JM={U:"krok vpřed",R:"otoč vpravo",L:"otoč vlevo"};
+const SMER=["nahoru","doprava","dolů","doleva"],SIP=["↑","→","↓","←"],DX=[0,1,0,-1],DY=[-1,0,1,0];
+const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#20302b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IK={U:sv("M12 21V4M5 11l7-7 7 7"),R:sv("M5 20v-6a6.500 6.500 0 0 1 13 0v3M14.500 13.500L18 17l3.500-3.500"),L:sv("M19 20v-6a6.500 6.500 0 0 0-13 0v3M9.500 13.500L6 17l-3.500-3.500")};
+const pr=(c,k="")=>`<span class="pr ${k}" role="img" aria-label="${JM[c]}" title="${JM[c]}">${IK[c]}</span>`;
+const sip=s=>[...s].map(c=>pr(c)).join("");
+const kr=j=>`<span class="kr">${j}</span>`;
+const token=t=>K[t]?kr(t):pr(t);
+const def=j=>`<span class="def">${kr(j)}<b>=</b>${sip(K[j])}</span>`;
+const zapisP=u=>{const s=u.prog.split(" ").map(token).join("");return u.n?`<span class="opak"><b>OPAKUJ ${u.n}×</b>${s}</span>`:s};
+const tokeny=u=>{if(u.dlouhy)return [...u.dlouhy];const a=u.prog?u.prog.split(" "):[];return u.n?Array(u.n).fill(a).flat():a};
+const rozbal=u=>tokeny(u).map(t=>K[t]||t).join("");
+function sim(p,start){let [x,y]=start,d=0,n=0;const t=[{x,y,d,uhel:0}];for(const c of p){let kraj=false;if(c==="U"){const a=x+DX[d],b=y+DY[d];if(a<1||a>5||b<1||b>5)kraj=true;else{x=a;y=b}}else{const s=c==="R"?1:3;d=(d+s)%4;n+=c==="R"?90:-90}t.push({x,y,d,uhel:n,kraj})}return t}
+const mich=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ROB=u=>`<svg class="rob" viewBox="0 0 40 40" style="transform:rotate(${u}deg)" aria-hidden="true"><path d="M20 1l8 9H12z" fill="#c4500f"/><rect x="7" y="10" width="26" height="25" rx="4" fill="#17594a"/><circle cx="15" cy="20" r="3.500" fill="#fff"/><circle cx="25" cy="20" r="3.500" fill="#fff"/><path d="M14 29h12" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>`;
+let S={jmeno:"",m:0,u:0,hotovo:[],zaz:{},vysvetleno:false,velke:false,akt:null};
+function uloz(){try{localStorage.setItem(HRA.klic,JSON.stringify(S))}catch(e){}}
+function nacti(){try{const x=JSON.parse(localStorage.getItem(HRA.klic));if(x&&typeof x.jmeno==="string"&&Array.isArray(x.hotovo)&&x.zaz)S=Object.assign(S,x)}catch(e){}}
+function ukaz(...el){app.replaceChildren(...el);window.scrollTo(0,0)}
+function lista(domu){const l=$(`<div class="lista nt"><span class="nazev">${HRA.nazev}</span><span class="r"></span></div>`),r=l.querySelector(".r");
+ const b=(t,f)=>{const x=$(`<button class="mala">${t}</button>`);x.onclick=f;r.append(x)};
+ if(domu)b("Dílna",hub);b(S.velke?"Menší písmo":"Větší písmo",e=>{S.velke=!S.velke;document.documentElement.classList.toggle("velke",S.velke);e.target.textContent=S.velke?"Menší písmo":"Větší písmo";uloz()});
+ if(S.jmeno)b("Začít znovu",znovu);return l}
+const pata=()=>$(`<p class="pata">${HRA.rocnik} · ${HRA.podpis}</p>`);
+function znovu(){const k=$(`<div class="kryt" role="dialog" aria-modal="true" aria-label="Začít znovu"><div class="karta"><h2>Opravdu začít znovu?</h2><p>Smaže se jméno i všechny splněné mise.</p><div class="radek"><button class="hlavni">Ano, smazat</button><button class="vedl">Ne, pokračovat</button></div></div></div>`);
+ const [a,n]=k.querySelectorAll("button");a.onclick=()=>{S={jmeno:"",m:0,u:0,hotovo:[],zaz:{},vysvetleno:false,velke:S.velke,akt:null};uloz();k.remove();uvod()};n.onclick=()=>k.remove();k.onkeydown=e=>{if(e.key==="Escape")k.remove()};document.body.append(k);n.focus()}
+// Dílna: stroj roste po dílech
+function dilna(n,novy){
+ const zub=(x,y,r,b)=>{let d="";for(let i=0;i<8;i++){const a=i*Math.PI/4;d+=`<rect x="${x-r*.18}" y="${y-r*1.25}" width="${r*.36}" height="${r*.5}" transform="rotate(${i*45} ${x} ${y})" fill="${b}"/>`}return d+`<circle cx="${x}" cy="${y}" r="${r}" fill="${b}"/><circle cx="${x}" cy="${y}" r="${r*.38}" fill="#fffef9"/>`};
+ const D=[
+  [`<path class="plan" d="M330 206h210v24H330z"/>`,`<path d="M330 206h210v24H330z" fill="#0f4337"/><path d="M350 230v12M520 230v12" stroke="#0f4337" stroke-width="14"/>`],
+  [`<rect class="plan" x="350" y="106" width="170" height="100" rx="8"/>`,`<rect x="350" y="106" width="170" height="100" rx="8" fill="#17594a"/><rect x="350" y="106" width="170" height="14" rx="7" fill="#2f7f6b"/>`],
+  [`<circle class="plan" cx="400" cy="163" r="27"/><circle class="plan" cx="462" cy="166" r="22"/>`,zub(400,163,24,"#e08a2e")+zub(462,166,19,"#f3c27a")],
+  [`<path class="plan" d="M374 52h84l-24 54h-36z"/>`,`<path d="M374 52h84l-24 54h-36z" fill="#c4500f"/><path d="M368 44h96v12h-96z" fill="#9c3e0a"/>`],
+  [`<path class="plan" d="M484 106V52h22v54z"/><circle class="plan" cx="495" cy="36" r="13"/>`,`<path d="M484 106V52h22v54z" fill="#5c7f74"/><circle cx="495" cy="36" r="13" fill="#ffd05c" stroke="#a87434" stroke-width="3"/>`],
+  [`<path class="plan" d="M546 178h176v18H546z"/><circle class="plan" cx="640" cy="152" r="22"/>`,`<path d="M520 178h202v18H520z" fill="#3c4f48"/><circle cx="560" cy="187" r="6" fill="#d8ebe4"/><circle cx="640" cy="187" r="6" fill="#d8ebe4"/><circle cx="700" cy="187" r="6" fill="#d8ebe4"/><path d="M560 196v46M700 196v46" stroke="#3c4f48" stroke-width="8"/><path d="M598 160h62v-16h-14l-10-14h-26l-12 14z" fill="#c4500f"/><path d="M612 144l6-9h14l7 9z" fill="#fffef9"/><circle cx="612" cy="166" r="11" fill="#20302b"/><circle cx="646" cy="166" r="11" fill="#20302b"/><circle cx="692" cy="163" r="14" fill="#ffd05c"/><path d="M679 163h26" stroke="#17594a" stroke-width="5"/>`]];
+ const pol=(x,y,w)=>`<path d="M${x} ${y}h${w}v8H${x}z" fill="#a87434"/>`,box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d9a566" stroke="#a87434" stroke-width="2"/><path d="M${x} ${y+h*.25}h${w}" stroke="#a87434" stroke-width="2"/>`;
+ return `<svg class="dilna" viewBox="0 0 800 270" role="img" aria-label="Dílna, stroj má ${n} z 6 dílů"><path d="M0 0h800v270H0z" fill="#bfdcd2"/><path d="M0 242h800v28H0z" fill="#8fb5a8"/>${pol(20,92,150)}${pol(20,166,150)}${box(30,58,40,34)}${box(78,48,48,44)}${box(134,64,28,28)}${box(34,126,54,40)}${box(98,134,34,32)}${pol(650,74,130)}${box(664,38,44,36)}${box(718,46,40,28)}
+ <g transform="translate(196 112)"><path d="M48 0v14" stroke="#5c7f74" stroke-width="4"/><circle cx="48" cy="0" r="6" fill="#c4500f"/><rect x="18" y="13" width="60" height="42" rx="8" fill="#fffef9" stroke="#17594a" stroke-width="3"/><circle cx="37" cy="33" r="5" fill="#17594a"/><circle cx="59" cy="33" r="5" fill="#17594a"/><path d="M40 45q8 5 16 0" stroke="#17594a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="59" width="52" height="46" rx="6" fill="#2f7f6b"/><path d="M34 105v22M62 105v22" stroke="#5c7f74" stroke-width="9"/><path d="M24 130h20M52 130h20" stroke="#0f4337" stroke-width="8" stroke-linecap="round"/><rect x="26" y="72" width="44" height="32" fill="#d9a566" stroke="#a87434" stroke-width="2"/><path d="M26 81h44" stroke="#a87434" stroke-width="2"/><path d="M23 66Q8 80 25 92M73 66q15 14-2 26" stroke="#5c7f74" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+ ${D.map((d,i)=>`<g class="dil ${i<n?"je":""} ${i===novy?"novy":""}">${d[0]}<g class="hot">${d[1]}</g></g>`).join("")}</svg>`}
+function uvod(){const k=$(`<div class="karta"><h1>${HRA.nazev}</h1>${HRA.pribeh.map(p=>`<p>${p}</p>`).join("")}<form class="radek"><label for="jm"><b>Jak se jmenuješ?</b></label><input id="jm" type="text" maxlength="24" autocomplete="off" placeholder="Křestní jméno"><button class="hlavni">Vstoupit do dílny</button></form></div>`);
+ k.querySelector("form").onsubmit=e=>{e.preventDefault();const i=k.querySelector("input"),v=i.value.trim();if(!v){i.focus();return}S.jmeno=v;uloz();vysvetli()};ukaz(lista(false),$(dilna(0)),k,pata())}
+function vysvetli(){const em=(z,t)=>`<span class="pr" role="img" aria-label="${t}" title="${t}">${z}</span>`;
+ const k=$(`<div class="karta"><h1>Jak funguje podprogram</h1><p>Když ti někdo řekne „pozdrav“, uděláš hned několik věcí za sebou. Stačí na to jedno slovo. Robot to umí taky:</p><p class="popis">Hlavní program</p><div class="prog">${kr("POZDRAV")}${kr("POZDRAV")}</div><button class="vedl" id="o">Otevřít krabičku</button><div id="v" class="uvnitr" style="margin-top:12px" aria-live="polite"></div><div class="zprava tip"><p><b>Podprogram</b> je pojmenovaná skupina příkazů. Je jako krabička s přesnými pokyny a jménem.</p><p><b>Definice</b> říká, co je v krabičce uvnitř.</p><p><b>Volání</b> je použití jejího názvu v hlavním programu.</p></div><p><b>Pozor:</b> název je jedno slovo, ale robot provede všechny příkazy uvnitř. Vždy od prvního do posledního.</p><button class="hlavni" id="ok">Rozumím, jdeme do dílny</button></div>`);
+ k.querySelector("#o").onclick=e=>{k.querySelector("#v").innerHTML=`<span class="def">${kr("POZDRAV")}<b>=</b>${em("👋","zamávej")}${em("🙇","ukloň se")}${em("😊","usměj se")}</span><p>Krabička je v programu dvakrát. Robot tedy zamává, ukloní se, usměje se a potom celé ještě jednou. To je 6 příkazů.</p>`;e.target.disabled=true};
+ k.querySelector("#ok").onclick=()=>{S.vysvetleno=true;uloz();hub()};ukaz(lista(S.vysvetleno),k,pata())}
+function hub(){S.akt=null;uloz();const h=S.hotovo.length,g=$(`<div class="mise"></div>`);
+ HRA.mise.forEach((m,i)=>{const hot=S.hotovo.includes(i),jde=i<=h,b=$(`<button class="${hot?"hot":""}" ${jde?"":"disabled"}><span class="c">${hot?"✓":i+1}</span><span><b>${m.nazev}</b><small>${jde?m.popis:"Odemkne se po "+i+". misi."}</small></span></button>`);b.onclick=()=>zacni(i);g.append(b)});
+ const k=$(`<div class="karta"><h1>${h===6?"Stroj na hračky běží!":"Ahoj, "+esc(S.jmeno)+"!"}</h1><p>${h===6?"Máš za sebou všech šest misí. Podívej se na svůj diplom, nebo si některou misi zopakuj.":h?"Stroj má "+h+" z 6 dílů. Pokračuj další misí.":"Zatím máme jen plánek stroje. Začni první misí."}</p><div class="radek"></div></div>`),r=k.querySelector(".radek");
+ if(h===6){const d=$(`<button class="hlavni">Můj diplom</button>`);d.onclick=diplom;r.append(d)}const v=$(`<button class="vedl">Jak funguje podprogram</button>`);v.onclick=vysvetli;r.append(v);ukaz(lista(false),$(dilna(h)),k,g,pata())}
+function zacni(i){const m=HRA.mise[i];S.m=i;S.u=0;const k=$(`<div class="karta"><p class="popis">Mise ${i+1} ze 6</p><h1>${m.nazev}</h1><p>${m.uvod}</p><button class="hlavni">Začít misi</button></div>`);k.querySelector("button").onclick=()=>{S.akt=i;uloz();uloha()};ukaz(lista(true),k,pata())}
+const ZAD={zapis:"Rozbal program na jednotlivé příkazy.",mrizka:"Kde robot skončí a kam se bude dívat?",vada:"Co je špatně?"};
+function mriz(start,o={}){const m=$(`<div class="mr ${o.mini?"mini":""}"></div>`);if(!o.mini){m.append($("<span></span>"));for(let x=1;x<=5;x++)m.append($(`<span>${x}</span>`))}
+ for(let y=1;y<=5;y++){if(!o.mini)m.append($(`<span>${y}</span>`));for(let x=1;x<=5;x++){const st=x===start[0]&&y===start[1],c=$(o.klik?`<button class="p ${st?"st":""}" aria-label="sloupec ${x}, řádek ${y}${st?", start":""}"></button>`:`<div class="p ${st?"st":""}"></div>`);c.dataset.x=x;c.dataset.y=y;if(o.klik)c.onclick=()=>o.klik(x,y,c);m.append(c)}}
+ m.pole=(x,y)=>m.querySelector(`[data-x="${x}"][data-y="${y}"]`);m.robot=(x,y,u)=>{const r=m.querySelector(".rob")||$(ROB(u)),p=m.pole(x,y);if(r.parentNode!==p)p.append(r);r.style.transform=`rotate(${u}deg)`};m.robot(start[0],start[1],0);
+ m.cesta=t=>{const pt=t.map(q=>[(q.x-1)*43+20,(q.y-1)*43+20].join());m.append($(`<svg class="ces" viewBox="0 0 212 212"><polyline points="${pt.join(" ")}" fill="none" stroke="#c4500f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/></svg>`));const k=t[t.length-1];m.robot(k.x,k.y,k.uhel)};return m}
+function prehravac(u){const tk=tokeny(u),kr1=[];tk.forEach((t,i)=>[...(K[t]||t)].forEach((c,j)=>kr1.push({i,j,c})));const tr=sim(kr1.map(q=>q.c),u.start);
+ const box=$(`<div class="krok"><p class="popis">Program krok za krokem</p><div class="prog hl" style="margin-bottom:10px">${tk.map(token).join("")}</div><div class="uvnitr un"></div><div class="dva"><div class="kde"></div><div style="flex:1;min-width:190px"><p class="st" aria-live="polite">Klepni na Krok.</p><div class="radek"><button class="vedl k">Krok ▶</button><button class="vedl z">Od začátku</button></div></div></div></div>`);
+ const dl=[...box.querySelector(".hl").children],un=box.querySelector(".un"),st=box.querySelector(".st"),bk=box.querySelector(".k"),g=mriz(u.start);box.querySelector(".kde").append(g);let i=0;if(!tk.some(t=>K[t]))un.remove();
+ const uv=q=>{const t=q&&tk[q.i];un.innerHTML=K[t]?`<span class="def">${kr(t)}<b>=</b>${[...K[t]].map((c,j)=>pr(c,j===q.j?"akt":j<q.j?"byl":"")).join("")}</span>`:q?"":`<p class="popis">Krabička se otevře, až k ní robot dojde.</p>`};uv(null);
+ bk.onclick=()=>{if(i>=kr1.length)return;const q=kr1[i];i++;dl.forEach((e,j)=>{e.classList.toggle("akt",j===q.i);e.classList.toggle("byl",j<q.i)});uv(q);const s=tr[i];g.robot(s.x,s.y,s.uhel);st.innerHTML=`<b>${i}. příkaz:</b> ${JM[q.c]}${K[tk[q.i]]?` (z krabičky ${tk[q.i]})`:""}.${i===kr1.length?" Konec programu.":""}`;bk.disabled=i>=kr1.length};
+ box.querySelector(".z").onclick=()=>{i=0;bk.disabled=false;dl.forEach(e=>e.classList.remove("akt","byl"));uv(null);g.robot(u.start[0],u.start[1],0);st.textContent="Klepni na Krok."};return box}
+function uloha(){const mi=HRA.mise[S.m],u=mi.ulohy[S.u];let pokus=0,hotovo=false,vyb=null;
+ const k=$(`<div class="karta"><div class="prubeh" role="img" aria-label="Úloha ${S.u+1} z ${mi.ulohy.length}">${mi.ulohy.map((_,i)=>`<i class="${i<S.u?"h":i===S.u?"nyni":""}"></i>`).join("")}</div><p class="popis">Mise ${S.m+1}: ${mi.nazev} · úloha ${S.u+1} z ${mi.ulohy.length}</p><h2>${u.ot||ZAD[u.typ]}</h2><div class="zad"></div><div class="odp"></div><div class="zpr" aria-live="polite"></div><div class="radek tl" style="margin-bottom:14px"></div><div class="exp"></div></div>`);
+ const [Z,O,V,T,E]=["zad","odp","zpr","tl","exp"].map(c=>k.querySelector("."+c));
+ const zapis=v=>{const c=S.m+"."+S.u;if(!(c in S.zaz)){S.zaz[c]=v;uloz()}};
+ const zprava=(tr,h)=>{V.innerHTML=`<div class="zprava ${tr}">${h}</div>`;setTimeout(()=>T.scrollIntoView({block:"nearest"}),30)};
+ const lze=(u.prog||u.dlouhy)&&u.start;const krokuj=()=>{if(!E.firstChild&&lze)E.append(prehravac(u))};
+ const zkont=$(`<button class="hlavni" disabled>Zkontrolovat</button>`);
+ function dal(){const b=$(`<button class="hlavni">${S.u+1<mi.ulohy.length?"Další úloha":"Dokončit misi"}</button>`);b.onclick=()=>{S.u++;if(S.u<mi.ulohy.length){uloz();uloha()}else konec()};T.replaceChildren(b);b.focus({preventScroll:true})}
+ function dobre(){hotovo=true;zapis(pokus===0);zprava("ok",`<p><b>${CHVALA[(S.m*3+S.u)%CHVALA.length]}</b> ${u.vys}</p>`);zaver();dal()}
+ function spatne(reseni,navic=""){pokus++;if(pokus<2){zprava("ne",`<p><b>Ještě to není ono.</b> ${u.nap}</p>${navic}<p>Zkus to znovu, máš druhý pokus.</p>`);krokuj();return false}
+  hotovo=true;zapis(false);zprava("tip",`<p><b>Nevadí, takhle to je:</b> ${reseni}</p><p>${u.vys}</p>`);zaver();dal();return true}
+ function zaver(){if(u.typ!=="vada"){krokuj();return}const a=$(`<div class="dva" style="margin-bottom:14px"><div><p class="popis">Kudy má robot jít</p></div><div><p class="popis">Kudy by šel podle ${u.rozbal?"tohoto zápisu":"této krabičky"}</p></div></div>`);[u.dobre,u.je].forEach((p,i)=>{const g=mriz(u.start,{mini:true});g.cesta(sim(p,u.start));a.children[i].append(g)});E.replaceChildren(a)}
+ // zadání
+ const znaky=(u.def?u.def.map(d=>K[d]).join(""):"")+(u.dlouhy||"")+(u.obsah||"")+(u.je||"")+(u.typ==="sipky"?u.spravne+u.jine.join(""):"")+(u.typ==="zapis"?"URL":"");
+ const leg=["U","R","L"].filter(c=>znaky.includes(c));if(leg.length)Z.append($(`<div class="legenda">${leg.map(c=>`<span>${pr(c)}${JM[c]}</span>`).join("")}</div>`));
+ if(u.def)Z.append($(`<div><p class="popis">${u.def.length>1?"Krabičky":"Krabička"}</p>${u.def.map(def).join("")}</div>`));
+ if(u.obsah)Z.append($(`<div class="prog">${sip(u.obsah)}</div>`));
+ if(u.prog&&S.m+S.u>0||u.prog&&u.typ!=="vyber")Z.append($(`<div><p class="popis">Hlavní program</p><div class="prog">${zapisP(u)}</div></div>`));
+ if(u.dlouhy)Z.append($(`<div><p class="popis">Dlouhý program</p><div class="prog">${sip(u.dlouhy)}</div></div>`));
+ if(u.typ==="vada")Z.append($(`<div><p>${u.rozbal?"Program":"V krabičce"} <b>${u.jm}</b> ${u.rozbal?"máme rozbalit takto":"má být"}: ${u.ma}.</p><p class="popis">${u.rozbal?"Někdo ho rozbalil takto":"V krabičce je"}</p><div class="prog">${u.rozbal?sip(u.je):`<span class="def">${kr(u.jm)}<b>=</b>${sip(u.je)}</span>`}</div></div>`));
+ // odpovědi
+ if(["vyber","sipky","cislo","vada"].includes(u.typ)){const V5=u.typ==="vada",moz=V5?HRA.vady.map((_,i)=>i):mich([u.spravne,...u.jine]),txt=o=>u.typ==="sipky"?sip(o):V5?HRA.vady[o]:o;
+  const g=$(`<div class="moz ${u.typ==="cislo"?"cisla":""}"></div>`);moz.forEach(o=>{const b=$(`<button aria-pressed="false">${txt(o)}</button>`);b.dataset.o=o;b.onclick=()=>{if(hotovo)return;vyb=o;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));zkont.disabled=false};g.append(b)});O.append(g);
+  const zam=()=>g.querySelectorAll("button").forEach(x=>x.disabled=true);
+  zkont.onclick=()=>{const b=g.querySelector("[aria-pressed=true]");if(!b)return;b.setAttribute("aria-pressed","false");if(vyb===u.spravne){b.classList.add("dobre");zam();dobre()}else{b.classList.add("spatne");b.disabled=true;zkont.disabled=true;if(spatne(u.typ==="sipky"?`<span class="prog" style="margin:4px 0">${sip(u.spravne)}</span>`:`<b>${txt(u.spravne)}</b>`)){[...g.children].find(x=>x.dataset.o===String(u.spravne)).classList.add("dobre");zam()}}}}
+ if(u.typ==="zapis"){const cil=rozbal(u);let b="";const s=$(`<div class="stav"><b>Rozbalený program</b><div class="slot"></div><div class="sada"></div></div>`),sl=s.querySelector(".slot"),sa=s.querySelector(".sada");
+  const kresli=()=>{sl.innerHTML=b?sip(b):"<em>Sem poskládej příkazy.</em>";zkont.disabled=!b||hotovo;zp.disabled=!b};
+  [..."URL"].forEach(c=>{const t=$(`<button>${pr(c)}${JM[c]}</button>`);t.onclick=()=>{if(b.length<12){b+=c;kresli()}};sa.append(t)});const zp=$(`<button style="padding:3px 14px">Smazat poslední</button>`);zp.onclick=()=>{b=b.slice(0,-1);kresli()};sa.append(zp);O.append(s);kresli();
+  const zam=()=>s.querySelectorAll("button").forEach(x=>x.disabled=true);
+  zkont.onclick=()=>{if(b===cil){zam();dobre();return}let i=0;while(i<b.length&&b[i]===cil[i])i++;const rada=i===b.length?`Začátek máš dobře, ale program ještě není celý.`:i===cil.length?`Všechno potřebné tam je, ale na konci je něco navíc.`:i?`Prvních správných příkazů: ${i}. Zkontroluj ${i+1}. příkaz.`:"Zkontroluj hned první příkaz.";if(spatne(`<span class="prog" style="margin:4px 0">${sip(cil)}</span>`,`<p>${rada}</p>`)){zam();sl.innerHTML=sip(cil)}}}
+ if(u.typ==="zkrat"){let n=1,b=null;const s=$(`<div class="stav"><div class="radek"><b>OPAKUJ</b><span class="poc"><button aria-label="Méně opakování">−</button><output aria-live="polite">1×</output><button aria-label="Více opakování">+</button></span><span class="slot" style="margin:0;min-width:130px"></span></div><div class="sada" style="margin-top:12px"></div></div>`),sl=s.querySelector(".slot"),[a1,a2]=s.querySelectorAll(".poc button"),ou=s.querySelector("output");
+  const kresli=()=>{sl.innerHTML=b?kr(b):"<em>krabička</em>";ou.textContent=n+"×";a1.disabled=n<=1;a2.disabled=n>=8;zkont.disabled=!b||hotovo};a1.onclick=()=>{n--;kresli()};a2.onclick=()=>{n++;kresli()};
+  u.def.forEach(j=>{const t=$(`<button style="padding:3px 6px" aria-label="Vložit krabičku ${j}">${kr(j)}</button>`);t.onclick=()=>{b=j;kresli()};s.querySelector(".sada").append(t)});O.append(s);kresli();const zam=()=>s.querySelectorAll("button").forEach(x=>x.disabled=true);
+  zkont.onclick=()=>{const okB=b===u.krab,okN=n===u.n;if(okB&&okN){zam();dobre()}else if(spatne(`<span class="opak" style="margin:4px 0"><b>OPAKUJ ${u.n}×</b>${kr(u.krab)}</span>`,`<p>${okB?"Krabičku máš správně, oprav počet.":okN?"Počet máš správně, oprav krabičku.":"Oprav krabičku i počet."}</p>`)){b=u.krab;n=u.n;kresli();zam()}}}
+ if(u.typ==="mrizka"){let pole=null,sm=null;const w=$(`<div class="dva"><div><p class="popis">Klepni na políčko, kde skončí.</p></div><div style="flex:1;min-width:230px"><p class="popis">Kam se bude dívat?</p><div class="smery"></div></div></div>`),sg=w.querySelector(".smery");
+  const g=mriz(u.start,{klik:(x,y,c)=>{if(hotovo)return;g.querySelectorAll(".p").forEach(e=>e.classList.remove("vy","ch"));c.classList.add("vy");pole=[x,y];zkont.disabled=sm===null}});w.firstElementChild.append(g);
+  SMER.forEach((t,i)=>{const b=$(`<button aria-pressed="false">${SIP[i]} ${t}</button>`);b.onclick=()=>{if(hotovo)return;sm=i;sg.querySelectorAll("button").forEach((e,j)=>{e.setAttribute("aria-pressed",j===i);e.classList.remove("spatne")});zkont.disabled=!pole};sg.append(b)});O.append(w);
+  const [a,b,c]=u.spravne,cil=()=>{g.querySelectorAll(".p").forEach(e=>{e.classList.remove("vy");e.disabled=true});const p=g.pole(a,b);p.classList.remove("ch");p.classList.add("do");sg.querySelectorAll("button").forEach((e,j)=>{e.disabled=true;if(j===c)e.classList.add("dobre")})};
+  zkont.onclick=()=>{const pok=pole[0]===a&&pole[1]===b,sok=sm===c;if(pok&&sok){cil();dobre();return}if(!pok){g.pole(...pole).classList.remove("vy");g.pole(...pole).classList.add("ch")}if(!sok)sg.children[sm].classList.add("spatne");if(spatne(`sloupec ${a}, řádek ${b}, dívá se ${SMER[c]}.`,`<p>${pok?"Políčko máš správně, oprav směr.":sok?"Směr máš správně, oprav políčko.":"Oprav políčko i směr."}</p>`))cil();else zkont.disabled=true}}
+ T.append(zkont);if(lze&&u.typ!=="mrizka"&&u.typ!=="cislo"&&u.typ!=="zapis"){const b=$(`<button class="vedl">Ukaž program po krocích</button>`);b.onclick=()=>{krokuj();b.remove()};T.append(b)}
+ ukaz(lista(true),k,pata())}
+function konec(){const i=S.m,nov=!S.hotovo.includes(i);if(nov)S.hotovo.push(i);S.akt=null;S.u=0;uloz();const n=S.hotovo.length,k=$(`<div class="karta"><h1>Mise splněna!</h1><p>${n===6?HRA.zaver:"Stroj na hračky má "+n+" z 6 dílů."}</p><div class="radek"></div></div>`),r=k.querySelector(".radek");
+ if(n===6){const b=$(`<button class="hlavni">Můj diplom</button>`);b.onclick=diplom;r.append(b)}else{const b=$(`<button class="hlavni">Další mise</button>`);b.onclick=()=>zacni(n);r.append(b)}const h=$(`<button class="vedl">Zpět do dílny</button>`);h.onclick=hub;r.append(h);ukaz(lista(false),$(dilna(n,nov?n-1:-1)),k,pata())}
+function diplom(){const vs=HRA.mise.reduce((a,m)=>a+m.ulohy.length,0),k=$(`<div class="karta"><div class="diplom"><p class="popis">${HRA.nazev}</p><h1>Diplom: Mistr podprogramů</h1><p>získává</p><div class="jm">${esc(S.jmeno)}</div><p>Ví, že podprogram je pojmenovaná skupina příkazů, umí ho rozbalit a použít v hlavním programu.</p><p>Napoprvé správně: ${Object.values(S.zaz).filter(Boolean).length} z ${vs} úloh</p><div class="pod"><span>${new Date().toLocaleDateString("cs-CZ")}</span><span>${HRA.podpis}</span></div></div><div class="radek nt" style="margin-top:18px"><button class="hlavni">Vytisknout diplom</button><button class="vedl">Zpět do dílny</button></div></div>`);const [a,b]=k.querySelectorAll("button");a.onclick=()=>window.print();b.onclick=hub;ukaz(lista(false),k,pata())}
+// Kontrola dat: úlohy znovu přepočítá z krabiček
+function kontrola(){const ch=[];HRA.mise.forEach((m,i)=>m.ulohy.forEach((u,j)=>{const e=t=>ch.push(`${i+1}.${j+1} ${t}`),p=rozbal(u);
+ if(u.jine&&(u.jine.includes(u.spravne)||new Set(u.jine).size!==u.jine.length))e("možnosti");
+ if(u.start&&p&&sim(p,u.start).some(q=>q.kraj))e("okraj");
+ if(u.typ==="mrizka"){const t=sim(p,u.start),k=t[t.length-1];if([k.x,k.y,k.d].join()!==u.spravne.join())e("cíl")}
+ if(u.typ==="cislo"){const v=/voláme/.test(u.ot)?tokeny(u).length:/kroků vpřed/.test(u.ot)?[...p].filter(c=>c==="U").length:/otočí vpravo/.test(u.ot)?[...p].filter(c=>c==="R").length:p.length;if(v!==u.spravne)e("počet "+v)}
+ if(u.typ==="zkrat"&&K[u.krab].repeat(u.n)!==u.dlouhy)e("zkrácení");
+ if(u.typ==="vada"&&((u.dobre===u.je)!==(u.spravne===0)||[u.dobre,u.je].some(q=>sim(q,u.start).some(s=>s.kraj))))e("vada")}));if(ch.length)console.error("Chyby v datech:",ch);return ch}
+kontrola();nacti();document.documentElement.classList.toggle("velke",S.velke);
+if(!S.jmeno)uvod();else if(!S.vysvetleno)vysvetli();else if(S.akt!==null&&HRA.mise[S.akt]&&S.u<HRA.mise[S.akt].ulohy.length){S.m=S.akt;uloha()}else hub();
+</script>
+</body>
+</html>
